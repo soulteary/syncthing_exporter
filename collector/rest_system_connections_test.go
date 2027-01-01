@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/go-kit/log"
 	"github.com/prometheus/client_golang/prometheus/testutil"
-	"github.com/prometheus/common/promlog"
 )
 
 func TestNewSCReport(t *testing.T) {
@@ -34,8 +34,7 @@ func TestNewSCReport(t *testing.T) {
 		t.Errorf("url parse error: %s", err)
 	}
 
-	promlogConfig := &promlog.Config{}
-	logger := promlog.New(promlogConfig)
+	logger := log.NewNopLogger()
 
 	testToken := "12345"
 	expected := `

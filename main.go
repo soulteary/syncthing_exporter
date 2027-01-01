@@ -8,12 +8,13 @@ import (
 
 	"github.com/f100024/syncthing_exporter/collector"
 
+	kingpin "github.com/alecthomas/kingpin/v2"
 	"github.com/go-kit/kit/log/level"
+	"github.com/go-kit/log"
 	"github.com/prometheus/client_golang/prometheus"
+	collectors "github.com/prometheus/client_golang/prometheus/collectors/version"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	"github.com/prometheus/common/promlog"
 	"github.com/prometheus/common/version"
-	kingpin "gopkg.in/alecthomas/kingpin.v2"
 )
 
 func main() {
@@ -54,13 +55,11 @@ func main() {
 			String()
 	)
 
-	promlogConfig := &promlog.Config{}
-
 	kingpin.Version(version.Print(Name))
 	kingpin.CommandLine.HelpFlag.Short('h')
 	kingpin.Parse()
 
-	logger := promlog.New(promlogConfig)
+	logger := level.NewFilter(log.NewLogfmtLogger(log.NewSyncWriter(os.Stderr)), level.AllowInfo())
 
 	stURL, err := url.Parse(*syncthingURI)
 	if err != nil {
@@ -73,7 +72,7 @@ func main() {
 
 	collector.HttpClient.Timeout = *syncthingTimeout
 
-	versionMetric := version.NewCollector(Name)
+	versionMetric := collectors.NewCollector(Name)
 	prometheus.MustRegister(versionMetric)
 
 	prometheus.MustRegister(collector.NewSVCReport(logger, collector.HttpClient, stURL, syncthingToken))
